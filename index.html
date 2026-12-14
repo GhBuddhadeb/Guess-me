@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guess Who I Am</title>
+<title>Guess Who I Am?</title>
 
 <style>
 * {
@@ -25,16 +25,16 @@ body {
 .container {
   width: 100%;
   max-width: 430px;
-  background: #1b1b22;
+  background: #1c1c24;
   padding: 28px 22px;
   border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 35px rgba(0,0,0,.35);
 }
 
 h1 {
   text-align: center;
   font-size: 27px;
-  margin-bottom: 10px;
+  margin-top: 0;
 }
 
 .subtitle {
@@ -48,8 +48,8 @@ input, textarea {
   padding: 14px;
   margin: 9px 0 17px;
   border: 1px solid #444;
-  border-radius: 10px;
-  background: #292930;
+  border-radius: 9px;
+  background: #292933;
   color: white;
   font-size: 16px;
   outline: none;
@@ -69,39 +69,39 @@ button {
   width: 100%;
   padding: 14px;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   background: white;
   color: black;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: .5;
 }
 
 .page {
   display: none;
 }
 
-#usernamePage {
+.page.active {
   display: block;
 }
 
-.privacy-note {
+.notice {
   font-size: 13px;
-  color: #aaa;
+  color: #bbb;
   line-height: 1.5;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .consent {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 15px;
+  margin-top: 16px;
 }
 
 .consent input {
@@ -110,22 +110,16 @@ button:disabled {
   margin: 0;
 }
 
-.consent label {
-  font-size: 14px;
-}
-
-#thankYouPage {
+.message {
   text-align: center;
-  padding: 35px 5px;
+  color: #ff8585;
+  font-size: 14px;
+  margin-top: 14px;
 }
 
-#thankYouPage h2 {
-  font-size: 26px;
-}
-
-#thankYouPage h1 {
-  font-size: 25px;
-  line-height: 1.5;
+.success {
+  text-align: center;
+  line-height: 1.8;
 }
 </style>
 </head>
@@ -135,157 +129,197 @@ button:disabled {
 <div class="container">
 
   <!-- PAGE 1 -->
-  <div class="page" id="usernamePage">
-
-    <h1>Guess Who I Am</h1>
+  <div id="page1" class="page active">
+    <h1>Guess Who I Am?</h1>
     <p class="subtitle">Let's start with your Instagram username.</p>
 
-    <label for="instagram">Instagram Username</label>
-    <input
-      type="text"
-      id="instagram"
-      placeholder="@username"
-      autocomplete="off"
-      required
-    >
+    <label>Instagram Username</label>
+    <input id="instagram" type="text" placeholder="@username">
 
-    <button onclick="goToQuestions()">GO</button>
-
+    <button id="goBtn" onclick="checkUsername()">GO</button>
+    <p id="message1" class="message"></p>
   </div>
-
 
   <!-- PAGE 2 -->
-  <div class="page" id="formPage">
-
-    <h1>Let's Know You</h1>
+  <div id="page2" class="page">
+    <h1>Tell Me About Yourself</h1>
     <p class="subtitle">Answer these five questions honestly.</p>
 
-    <label for="name">Your Name</label>
-    <input
-      type="text"
-      id="name"
-      placeholder="Enter your name"
-      required
-    >
+    <label>Your Name</label>
+    <input id="name" type="text" placeholder="Enter your name">
 
     <label>1. What is one thing that makes you genuinely happy, even on your worst day?</label>
-    <textarea id="a1" required></textarea>
+    <textarea id="a1"></textarea>
 
     <label>2. If you could change one decision in your life, what would it be and why?</label>
-    <textarea id="a2" required></textarea>
+    <textarea id="a2"></textarea>
 
     <label>3. Do you believe people come into our lives for a reason, or is everything just a coincidence?</label>
-    <textarea id="a3" required></textarea>
+    <textarea id="a3"></textarea>
 
     <label>4. What's something about you that most people misunderstand?</label>
-    <textarea id="a4" required></textarea>
+    <textarea id="a4"></textarea>
 
     <label>5. If someone wanted to know the real you, what is the one thing they should know?</label>
-    <textarea id="a5" required></textarea>
+    <textarea id="a5"></textarea>
 
+    <p class="notice">
+      Your Instagram username, name and answers will be saved in Google Sheets and shared with the website owner.
+    </p>
 
-
-    <div class="consent">
-      <input type="checkbox" id="understand">
-      <label for="understand">I understand</label>
-    </div>
+    <label class="consent">
+      <input type="checkbox" id="consent">
+      <span>I understand</span>
+    </label>
 
     <button id="submitBtn" onclick="submitForm()">Submit Answers</button>
-
+    <p id="message2" class="message"></p>
   </div>
 
-
   <!-- PAGE 3 -->
-  <div class="page" id="thankYouPage">
-
-    <h2>Thank you 😊</h2>
-    <h1>I GUESS I KNOW YOU 🤔</h1>
-
+  <div id="page3" class="page success">
+    <h1>Thank you 😊</h1>
+    <h2>I GUESS I KNOW YOU 🤔</h2>
   </div>
 
 </div>
 
-
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzKhQhVUqoVAguvJWiHvPku-EUffjI3i5CbucSUtBC2ehtCItr_bav2q_IsYzInYpow/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyY_HfWf1XgNlZ6NVhAL_O5PVjK6zobIthSYznMUhxz/dev";
 
+let currentUsername = "";
 
 function showPage(pageId) {
   document.querySelectorAll(".page").forEach(page => {
-    page.style.display = "none";
+    page.classList.remove("active");
   });
 
-  document.getElementById(pageId).style.display = "block";
+  document.getElementById(pageId).classList.add("active");
 }
 
+function checkUsername() {
+  const username = document.getElementById("instagram").value
+    .trim().replace(/^@/, "").toLowerCase();
 
-function goToQuestions() {
+  const message = document.getElementById("message1");
+  const button = document.getElementById("goBtn");
 
-  const username = document.getElementById("instagram").value.trim();
+  message.textContent = "";
 
-  if (!username) {
-    alert("Please enter your Instagram username.");
+  if (!/^[a-zA-Z0-9._]{1,30}$/.test(username)) {
+    message.textContent = "Enter a valid Instagram username.";
     return;
   }
 
-  showPage("formPage");
-}
+  currentUsername = username;
+  button.disabled = true;
+  button.textContent = "Checking...";
 
+  const callbackName = "usernameCheck_" + Date.now();
+  const script = document.createElement("script");
+
+  const timeout = setTimeout(() => {
+    delete window[callbackName];
+    script.remove();
+    button.disabled = false;
+    button.textContent = "GO";
+    message.textContent = "Unable to connect. Please try again.";
+  }, 15000);
+
+  window[callbackName] = function(data) {
+    clearTimeout(timeout);
+    delete window[callbackName];
+    script.remove();
+
+    button.disabled = false;
+    button.textContent = "GO";
+
+    if (data.status === "already_responded") {
+      message.textContent =
+        "Already Responded on " + data.date + " at " + data.time;
+    } else if (data.status === "new") {
+      showPage("page2");
+    } else {
+      message.textContent = "Something went wrong. Try again.";
+    }
+  };
+
+  script.src = SCRIPT_URL +
+    "?username=" + encodeURIComponent(username) +
+    "&callback=" + callbackName;
+
+  script.onerror = function() {
+    clearTimeout(timeout);
+    delete window[callbackName];
+    button.disabled = false;
+    button.textContent = "GO";
+    message.textContent = "Unable to connect. Please try again.";
+  };
+
+  document.body.appendChild(script);
+}
 
 async function submitForm() {
-
-  const instagram = document.getElementById("instagram").value.trim();
   const name = document.getElementById("name").value.trim();
 
-  const answers = ["a1", "a2", "a3", "a4", "a5"].map(id =>
-    document.getElementById(id).value.trim()
-  );
+  const answers = [
+    document.getElementById("a1").value.trim(),
+    document.getElementById("a2").value.trim(),
+    document.getElementById("a3").value.trim(),
+    document.getElementById("a4").value.trim(),
+    document.getElementById("a5").value.trim()
+  ];
 
-  const understood = document.getElementById("understand").checked;
-
-  if (!name || answers.some(answer => !answer)) {
-    alert("Please fill in all the fields.");
-    return;
-  }
-
-  if (!understood) {
-    alert("Please check I understand before submitting.");
-    return;
-  }
-
+  const consent = document.getElementById("consent").checked;
+  const message = document.getElementById("message2");
   const button = document.getElementById("submitBtn");
+
+  message.textContent = "";
+
+  if (!name || answers.some(a => !a)) {
+    message.textContent = "Please fill in all fields.";
+    return;
+  }
+
+  if (!consent) {
+    message.textContent = "Please select I understand.";
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "Submitting...";
 
-  const payload = {
-    instagram: instagram,
+  const data = {
+    instagram: currentUsername,
     name: name,
-    answers: answers
+    answers: answers,
+    consent: true
   };
 
   try {
-
-    await fetch(SCRIPT_URL, {
+    const response = await fetch(SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(data)
     });
 
-    showPage("thankYouPage");
+    const result = await response.json();
+
+    if (result.status === "success") {
+      showPage("page3");
+    } else if (result.status === "already_responded") {
+      message.textContent = "This username has already responded.";
+    } else {
+      message.textContent = "Submission failed. Please try again.";
+    }
 
   } catch (error) {
-
-    alert("Something went wrong. Please try again.");
-    button.disabled = false;
-    button.textContent = "Submit Answers";
-
+    message.textContent =
+      "Could not confirm submission. Please check your Google Sheet before trying again.";
   }
 
+  button.disabled = false;
+  button.textContent = "Submit Answers";
 }
-
 </script>
 
 </body>
